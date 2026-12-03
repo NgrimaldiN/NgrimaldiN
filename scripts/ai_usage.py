@@ -158,9 +158,11 @@ def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None 
              f'viewBox="{-m} {-m} {width + 2 * m} {height + 2 * m}" preserveAspectRatio="xMidYMid meet" '
              f'font-family="{font}">',
              f'<style>:root{{background:{t["bg"]}}}'
-             '.tip .bubble{visibility:hidden;pointer-events:none}'
-             '.tip:hover .bubble{visibility:visible}'
-             '.tip:hover .hit{stroke:#f0f6fc;stroke-width:1.2}</style>']
+             '.day .ring,.day .bubble{visibility:hidden;pointer-events:none}'
+             '.day:hover .ring,.day:hover .bubble{visibility:visible}'
+             + "".join(f'.day:has(.r{r}:hover) .bubble{{transform:translateY({r * (block_h + block_gap)}px)}}'
+                       for r in range(1, rows))
+             + '</style>']
     else:
         s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
              f'viewBox="0 0 {width} {height}" font-family="{font}">']
@@ -186,7 +188,7 @@ def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None 
     th = levels([c["tokens"] for d in days.values() for c in d.values()])
 
     y0 = head_h
-    for key, label, tool, light, dark in shown:
+    for row, (key, label, tool, light, dark) in enumerate(shown):
         pal = light if theme == "light" else dark
         tool_name = tool
         vals = {d: v[key]["tokens"] for d, v in days.items() if key in v}
@@ -216,7 +218,7 @@ def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None 
                 day_cost = days.get(d, {}).get(key, {}).get("cost", 0)
                 if full:
                     s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{fill}"/>')
-                    tips.append((x, y, tool_name, v, day_cost, d))
+                    tips.append((row, x, y, tool_name, pal[2], v, day_cost, d))
                 else:
                     tip = f'{d.isoformat()}: {human_tokens(v)} tokens, {human_cost(day_cost)}'
                     s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
@@ -247,7 +249,7 @@ def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None 
                 x, y = grid_x + w * pitch, y0 + k * pitch
                 if full:
                     s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{fill}"/>')
-                    tips.append((x, y, "GitHub", n, None, d))
+                    tips.append((len(shown), x, y, "GitHub", pal[2], n, None, d))
                 else:
                     word = "contribution" if n == 1 else "contributions"
                     s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
@@ -267,21 +269,39 @@ def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None 
         s.append(f'<rect x="{lx + i * pitch}" y="{ly}" width="{cell}" height="{cell}" rx="2" fill="{c}"/>')
     s.append(f'<text x="{lx + 5 * pitch + 2}" y="{ly + 9}" font-size="10" fill="{t["muted"]}">More</text>')
 
-    # Top layer: one invisible hover target per cell, each carrying its bubble.
-    # Later targets are transparent, so they never hide an open bubble.
-    bw, bh = 176, 38
-    for x, y, tool_name, v, c, d in tips:
-        bx = min(max(x + cell / 2 - bw / 2, 4), width - bw - 4)
-        by = y - bh - 8
-        if c is None:  # GitHub row: a contribution count, no cost
-            line1 = (f"{v} contribution" + ("" if v == 1 else "s")) if v > 0 else "No contributions"
-        else:
-            line1 = f"{human_tokens(v)} tokens · {human_cost(c)}" if v > 0 else "No usage"
-        line2 = f"{tool_name} · {d.strftime('%a, %b %-d, %Y')}"
-        s.append(f'<g class="tip"><rect class="hit" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="transparent"/>'
-                 f'<g class="bubble"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#2a313c" stroke="#3d444d"/>'
-                 f'<text x="{bx + 10}" y="{by + 16}" font-size="11.5" font-weight="600" fill="#f0f6fc">{line1}</text>'
-                 f'<text x="{bx + 10}" y="{by + 30}" font-size="10.5" fill="#9198a1">{line2}</text></g></g>')
+    # Top layer, one group per day: hovering that day in any row outlines the
+    # same day in every row and opens one bubble comparing all rows. The bubble
+    # is laid out for the first row and moved down by CSS to the hovered row.
+    by_day: dict[dt.date, list] = {}
+    for tip in tips:
+        by_day.setdefault(tip[-1], []).append(tip)
+    bw = 238
+    for d, cells in by_day.items():
+        cells.sort()
+        bh = 30 + 17 * len(cells)
+        x0, y_first = cells[0][1], cells[0][2] - cells[0][0] * (block_h + block_gap)
+        bx = min(max(x0 + cell / 2 - bw / 2, 4), width - bw - 4)
+        by = y_first - bh - 8
+        g = ['<g class="day">']
+        for row, x, y, *_ in cells:
+            g.append(f'<rect class="ring" x="{x - 1.5}" y="{y - 1.5}" width="{cell + 3}" height="{cell + 3}" '
+                     f'rx="3" fill="none" stroke="#f0f6fc" stroke-width="1.5"/>')
+        for row, x, y, *_ in cells:
+            g.append(f'<rect class="r{row}" x="{x}" y="{y}" width="{cell}" height="{cell}" fill="transparent"/>')
+        g.append(f'<g class="bubble"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#2a313c" stroke="#3d444d"/>'
+                 f'<text x="{bx + 12}" y="{by + 19}" font-size="11.5" font-weight="600" fill="#f0f6fc">'
+                 f'{d.strftime("%a, %b %-d, %Y")}</text>')
+        for i, (row, x, y, name, colour, v, c, _) in enumerate(cells):
+            ly = by + 38 + 17 * i
+            if c is None:
+                value = (f"{v} contribution" + ("" if v == 1 else "s")) if v > 0 else "—"
+            else:
+                value = f"{human_tokens(v)} tokens · {human_cost(c)}" if v > 0 else "—"
+            g.append(f'<circle cx="{bx + 16}" cy="{ly - 4}" r="3.5" fill="{colour}"/>'
+                     f'<text x="{bx + 26}" y="{ly}" font-size="10.5" fill="#9198a1">{name}</text>'
+                     f'<text x="{bx + bw - 12}" y="{ly}" font-size="10.5" text-anchor="end" fill="#f0f6fc">{value}</text>')
+        g.append('</g></g>')
+        s.append("".join(g))
     s.append("</svg>")
     return "\n".join(s)
 

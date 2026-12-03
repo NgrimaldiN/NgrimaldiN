@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="570" height="552" viewBox="0 0 570 552" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
 <text x="16" y="24" font-size="15" font-weight="600" fill="#f0f6fc">Larp Meter</text>
-<text x="16" y="43" font-size="11.5" fill="#9198a1">75.2B tokens · $38,421 API-equivalent · Jun 1, 2026 → Dec 3, 2026</text>
+<text x="16" y="43" font-size="11.5" fill="#9198a1">75.2B tokens · $38,424 API-equivalent · Jun 1, 2026 → Dec 4, 2026</text>
 <text x="206" y="70" font-size="10" fill="#9198a1">Jun</text>
 <text x="258" y="70" font-size="10" fill="#9198a1">Jul</text>
 <text x="310" y="70" font-size="10" fill="#9198a1">Aug</text>
@@ -11,8 +11,8 @@
 <circle cx="21" cy="86" r="5" fill="#c0603b"/>
 <text x="32" y="90" font-size="13" font-weight="600" fill="#f0f6fc">Anthropic<tspan font-weight="400" fill="#9198a1"> · Claude Code</tspan></text>
 <text x="32" y="112" font-size="12" fill="#f0f6fc">73.2B tokens</text>
-<text x="32" y="130" font-size="12" fill="#f0f6fc">$37,062</text>
-<text x="32" y="148" font-size="11" fill="#9198a1">101 active days</text>
+<text x="32" y="130" font-size="12" fill="#f0f6fc">$37,064</text>
+<text x="32" y="148" font-size="11" fill="#9198a1">102 active days</text>
 <rect x="206" y="76" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-01: 0 tokens, $0</title></rect>
 <rect x="206" y="89" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-02: 0 tokens, $0</title></rect>
 <rect x="206" y="102" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-03: 0 tokens, $0</title></rect>
@@ -172,7 +172,7 @@
 <rect x="492" y="102" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-04: 1.8B tokens, $803</title></rect>
 <rect x="492" y="115" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-05: 603M tokens, $287</title></rect>
 <rect x="492" y="128" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-06: 997M tokens, $529</title></rect>
-<rect x="492" y="141" width="10" height="10" rx="2" fill="#c0603b"><title>2026-11-07: 545M tokens, $211</title></rect>
+<rect x="492" y="141" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-07: 545M tokens, $211</title></rect>
 <rect x="492" y="154" width="10" height="10" rx="2" fill="#c0603b"><title>2026-11-08: 202M tokens, $114</title></rect>
 <rect x="505" y="76" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-09: 1.9B tokens, $942</title></rect>
 <rect x="505" y="89" width="10" height="10" rx="2" fill="#f08a62"><title>2026-11-10: 4.0B tokens, $1,569</title></rect>
@@ -198,13 +198,14 @@
 <rect x="544" y="76" width="10" height="10" rx="2" fill="#4a2a1f"><title>2026-11-30: 6.4M tokens, $9</title></rect>
 <rect x="544" y="89" width="10" height="10" rx="2" fill="#c0603b"><title>2026-12-01: 149M tokens, $77</title></rect>
 <rect x="544" y="102" width="10" height="10" rx="2" fill="#7c3f28"><title>2026-12-02: 40.9M tokens, $24</title></rect>
-<rect x="544" y="115" width="10" height="10" rx="2" fill="#c0603b"><title>2026-12-03: 341M tokens, $119</title></rect>
+<rect x="544" y="115" width="10" height="10" rx="2" fill="#c0603b"><title>2026-12-03: 353M tokens, $121</title></rect>
+<rect x="544" y="128" width="10" height="10" rx="2" fill="#4a2a1f"><title>2026-12-04: 1.6M tokens, $0</title></rect>
 <circle cx="21" cy="196" r="5" fill="#1f9a72"/>
 <text x="32" y="200" font-size="13" font-weight="600" fill="#f0f6fc">OpenAI<tspan font-weight="400" fill="#9198a1"> · Codex</tspan></text>
 <text x="32" y="222" font-size="12" fill="#f0f6fc">1.8B tokens</text>
 <text x="32" y="240" font-size="12" fill="#f0f6fc">$1,317</text>
 <text x="32" y="258" font-size="11" fill="#9198a1">58 active days</text>
-<rect x="206" y="186" width="10" height="10" rx="2" fill="#103d30"><title>2026-06-01: 16.7M tokens, $17</title></rect>
+<rect x="206" y="186" width="10" height="10" rx="2" fill="#17614a"><title>2026-06-01: 16.7M tokens, $17</title></rect>
 <rect x="206" y="199" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-02: 0 tokens, $0</title></rect>
 <rect x="206" y="212" width="10" height="10" rx="2" fill="#17614a"><title>2026-06-03: 18.2M tokens, $20</title></rect>
 <rect x="206" y="225" width="10" height="10" rx="2" fill="#103d30"><title>2026-06-04: 11.1M tokens, $11</title></rect>
@@ -332,7 +333,7 @@
 <rect x="427" y="264" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-04: 0 tokens, $0</title></rect>
 <rect x="440" y="186" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-05: 0 tokens, $0</title></rect>
 <rect x="440" y="199" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-06: 0 tokens, $0</title></rect>
-<rect x="440" y="212" width="10" height="10" rx="2" fill="#17614a"><title>2026-10-07: 80.6M tokens, $15</title></rect>
+<rect x="440" y="212" width="10" height="10" rx="2" fill="#1f9a72"><title>2026-10-07: 80.6M tokens, $15</title></rect>
 <rect x="440" y="225" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-08: 0 tokens, $0</title></rect>
 <rect x="440" y="238" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-09: 0 tokens, $0</title></rect>
 <rect x="440" y="251" width="10" height="10" rx="2" fill="#151b23"><title>2026-10-10: 0 tokens, $0</title></rect>
@@ -390,6 +391,7 @@
 <rect x="544" y="199" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-01: 0 tokens, $0</title></rect>
 <rect x="544" y="212" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-02: 0 tokens, $0</title></rect>
 <rect x="544" y="225" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-03: 0 tokens, $0</title></rect>
+<rect x="544" y="238" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-04: 0 tokens, $0</title></rect>
 <circle cx="21" cy="306" r="5" fill="#3369d1"/>
 <text x="32" y="310" font-size="13" font-weight="600" fill="#f0f6fc">Google<tspan font-weight="400" fill="#9198a1"> · Antigravity</tspan></text>
 <text x="32" y="332" font-size="12" fill="#f0f6fc">103M tokens</text>
@@ -581,9 +583,10 @@
 <rect x="544" y="309" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-01: 0 tokens, $0</title></rect>
 <rect x="544" y="322" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-02: 0 tokens, $0</title></rect>
 <rect x="544" y="335" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-03: 0 tokens, $0</title></rect>
+<rect x="544" y="348" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-04: 0 tokens, $0</title></rect>
 <circle cx="21" cy="416" r="5" fill="#b1bac4"/>
 <text x="32" y="420" font-size="13" font-weight="600" fill="#f0f6fc">GitHub<tspan font-weight="400" fill="#9198a1"> · Contributions</tspan></text>
-<text x="32" y="442" font-size="12" fill="#f0f6fc">4,850 contributions</text>
+<text x="32" y="442" font-size="12" fill="#f0f6fc">4,852 contributions</text>
 <text x="32" y="460" font-size="11" fill="#9198a1">170 active days</text>
 <rect x="206" y="406" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-01: 0 contributions</title></rect>
 <rect x="206" y="419" width="10" height="10" rx="2" fill="#151b23"><title>2026-06-02: 0 contributions</title></rect>
@@ -770,7 +773,8 @@
 <rect x="544" y="406" width="10" height="10" rx="2" fill="#151b23"><title>2026-11-30: 0 contributions</title></rect>
 <rect x="544" y="419" width="10" height="10" rx="2" fill="#30363d"><title>2026-12-01: 4 contributions</title></rect>
 <rect x="544" y="432" width="10" height="10" rx="2" fill="#30363d"><title>2026-12-02: 3 contributions</title></rect>
-<rect x="544" y="445" width="10" height="10" rx="2" fill="#b1bac4"><title>2026-12-03: 26 contributions</title></rect>
+<rect x="544" y="445" width="10" height="10" rx="2" fill="#b1bac4"><title>2026-12-03: 28 contributions</title></rect>
+<rect x="544" y="458" width="10" height="10" rx="2" fill="#151b23"><title>2026-12-04: 0 contributions</title></rect>
 <text x="16" y="545" font-size="10" fill="#9198a1">Mac + home server · tokens include cache reads · prices from ccusage · contributions from GitHub</text>
 <text x="425" y="525" font-size="10" text-anchor="end" fill="#9198a1">Less</text>
 <rect x="429" y="516" width="10" height="10" rx="2" fill="#151b23"/>

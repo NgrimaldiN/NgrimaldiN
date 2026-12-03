@@ -125,7 +125,7 @@ def render(days, start: dt.date, end: dt.date, theme: str) -> str:
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
          f'viewBox="0 0 {width} {height}" font-family="{font}">']
     s.append(f'<text x="{pad}" y="24" font-size="15" font-weight="600" fill="{t["text"]}">'
-             f'AI coding usage</text>')
+             f'Larp Meter</text>')
     s.append(f'<text x="{pad}" y="43" font-size="11.5" fill="{t["muted"]}">'
              f'{human_tokens(grand_tokens)} tokens · {human_cost(grand_cost)} API-equivalent · '
              f'{start.strftime("%b %-d, %Y")} → {end.strftime("%b %-d, %Y")}</text>')

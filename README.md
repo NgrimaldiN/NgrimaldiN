@@ -1,6 +1,6 @@
 ### Nicolas Grimaldi
 
-Founder of [MathSup](https://mathsup.io), an AI-native edtech. Built the whole platform end-to-end, designed to run autonomously (except for calls). Reached €15k MRR in 4 months.
+Founder of [MathSup](https://mathsup.io), an AI-native edtech. Built the whole platform end-to-end, designed to run autonomously. Reached €15k MRR in 4 months.
 
 ML Research Intern at Primo Biotechnology (Hong Kong) · HEC Paris (double degree with ENSAE Paris)
 

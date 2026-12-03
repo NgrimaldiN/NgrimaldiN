@@ -3,7 +3,8 @@
 
 Reads `ccusage daily --json` on this Mac and on the K8 (over ssh), merges the
 two, and writes assets/ai-usage.svg and assets/ai-usage-dark.svg (README),
-plus assets/ai-usage-full.svg (dark, full-tab viewer with instant tooltips).
+plus assets/ai-usage-full.svg (dark, full-tab viewer with instant tooltips and
+an extra row with my GitHub contributions).
 
   python3 scripts/ai_usage.py                 # since 2026-06-01, Mac + K8
   python3 scripts/ai_usage.py --no-k8         # Mac only
@@ -27,17 +28,17 @@ PROVIDERS = [
      ["#f6d5c8", "#eba98f", "#de7c58", "#b4532f"],
      ["#4a2a1f", "#7c3f28", "#c0603b", "#f08a62"]),
     ("openai", "OpenAI", "Codex",
-     ["#c3eadb", "#7fd0b1", "#2fae80", "#0b7a55"],
-     ["#103d30", "#17614a", "#1f9a72", "#3fd8a2"]),
+     ["#d0d7de", "#afb8c1", "#6e7781", "#24292f"],
+     ["#30363d", "#6e7681", "#b1bac4", "#f0f6fc"]),
     ("google", "Google", "Antigravity",
      ["#cfe0fc", "#97bcf7", "#5590ee", "#2a5fc4"],
      ["#172c52", "#204384", "#3369d1", "#6d9cf5"]),
 ]
 
-# GitHub contributions row, in neutral greys so it doesn't clash with OpenAI's green
+# GitHub contributions row, in GitHub's usual greens (OpenAI uses greys/white)
 GITHUB_ROW = ("github", "GitHub", "Contributions",
-              ["#d0d7de", "#afb8c1", "#6e7781", "#24292f"],
-              ["#30363d", "#6e7681", "#b1bac4", "#f0f6fc"])
+              ["#9be9a8", "#40c463", "#30a14e", "#216e39"],
+              ["#0e4429", "#006d32", "#26a641", "#39d353"])
 
 THEMES = {
     "light": dict(bg="none", text="#1f2328", muted="#59636e", empty="#ebedf0", border="#d1d9e0"),
@@ -320,7 +321,8 @@ def main():
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
     for theme, name in (("light", "ai-usage.svg"), ("dark", "ai-usage-dark.svg"), ("full", "ai-usage-full.svg")):
-        (out / name).write_text(render(days, start, end, theme, commits))
+        # The GitHub row only lives in the full-tab viewer, not in the README images
+        (out / name).write_text(render(days, start, end, theme, commits if theme == "full" else None))
     tot = {p[0]: sum(d.get(p[0], {}).get("cost", 0) for d in days.values()) for p in PROVIDERS}
     print("wrote", out / "ai-usage.svg", "ai-usage-dark.svg and ai-usage-full.svg")
     print({k: round(v) for k, v in tot.items()})

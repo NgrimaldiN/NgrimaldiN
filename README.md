@@ -19,6 +19,6 @@ ML Research Intern at Primo Biotechnology (Hong Kong) · HEC Paris (double degre
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/main/assets/ai-usage-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/main/assets/ai-usage.svg" />
-  <img alt="Larp Meter: my AI coding usage since June 2026 by provider, next to my GitHub contributions" src="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/main/assets/ai-usage.svg" />
+  <img alt="Larp Meter: my AI coding usage since June 2026, tokens and API-equivalent cost by provider" src="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/main/assets/ai-usage.svg" />
 </picture>
 </a>

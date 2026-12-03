@@ -14,3 +14,9 @@ ML Research Intern at Primo Biotechnology (Hong Kong) · HEC Paris (double degre
 - [No Tilt Chess](https://github.com/NgrimaldiN/extension-chrome-chess): a Chrome extension that sets a daily defeat limit on Chess.com and locks the site until tomorrow
 
 [nicolasgrimaldi.com](https://www.nicolasgrimaldi.com) · [LinkedIn](https://www.linkedin.com/in/nicolas-grimaldi-a893b6246/)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/output/github-snake.svg" />
+  <img alt="A snake eating my GitHub contribution graph" src="https://raw.githubusercontent.com/NgrimaldiN/NgrimaldiN/output/github-snake.svg" />
+</picture>

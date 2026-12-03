@@ -2,7 +2,8 @@
 """Draw a GitHub-style wall of my AI coding usage, one row per provider.
 
 Reads `ccusage daily --json` on this Mac and on the K8 (over ssh), merges the
-two, and writes assets/ai-usage.svg and assets/ai-usage-dark.svg.
+two, and writes assets/ai-usage.svg and assets/ai-usage-dark.svg (README),
+plus assets/ai-usage-full.svg (dark, full-tab viewer with instant tooltips).
 
   python3 scripts/ai_usage.py                 # since 2026-06-01, Mac + K8
   python3 scripts/ai_usage.py --no-k8         # Mac only
@@ -33,9 +34,16 @@ PROVIDERS = [
      ["#172c52", "#204384", "#3369d1", "#6d9cf5"]),
 ]
 
+# GitHub contributions row, in neutral greys so it doesn't clash with OpenAI's green
+GITHUB_ROW = ("github", "GitHub", "Contributions",
+              ["#d0d7de", "#afb8c1", "#6e7781", "#24292f"],
+              ["#30363d", "#6e7681", "#b1bac4", "#f0f6fc"])
+
 THEMES = {
     "light": dict(bg="none", text="#1f2328", muted="#59636e", empty="#ebedf0", border="#d1d9e0"),
     "dark": dict(bg="none", text="#f0f6fc", muted="#9198a1", empty="#151b23", border="#3d444d"),
+    # full-tab viewer opened from the README: dark page, instant tooltips
+    "full": dict(bg="#0d1117", text="#f0f6fc", muted="#9198a1", empty="#151b23", border="#3d444d"),
 }
 
 
@@ -74,6 +82,22 @@ def collect(since: str, hosts: list[str | None]):
     return days
 
 
+def github_contributions(start: dt.date, end: dt.date) -> dict[dt.date, int]:
+    """Daily contribution counts from my GitHub calendar (needs the gh CLI)."""
+    query = ("query($from:DateTime!,$to:DateTime!){viewer{contributionsCollection(from:$from,to:$to)"
+             "{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}")
+    try:
+        out = subprocess.run(
+            ["gh", "api", "graphql", "-f", f"query={query}",
+             "-F", f"from={start.isoformat()}T00:00:00Z", "-F", f"to={end.isoformat()}T23:59:59Z"],
+            capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    weeks = json.loads(out)["data"]["viewer"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    return {dt.date.fromisoformat(d["date"]): d["contributionCount"]
+            for w in weeks for d in w["contributionDays"]}
+
+
 def human_tokens(n: float) -> str:
     for unit, div in (("B", 1e9), ("M", 1e6), ("k", 1e3)):
         if n >= div:
@@ -101,8 +125,10 @@ def level_of(v: int, th: list[int]) -> int:
     return 1 + sum(v > t for t in th)
 
 
-def render(days, start: dt.date, end: dt.date, theme: str) -> str:
+def render(days, start: dt.date, end: dt.date, theme: str, commits: dict | None = None) -> str:
     t = THEMES[theme]
+    full = theme == "full"
+    tips = []  # (x, y, provider label, tokens, cost, date) for the full viewer
     cell, gap = 10, 3
     pitch = cell + gap
     first = start - dt.timedelta(days=start.weekday())  # Monday of the first week
@@ -116,14 +142,28 @@ def render(days, start: dt.date, end: dt.date, theme: str) -> str:
     block_gap = 22
     width = grid_x + weeks * pitch - gap + pad
     shown = [p for p in PROVIDERS if any(p[0] in d for d in days.values())]
-    height = head_h + len(shown) * (block_h + block_gap) - block_gap + 40
+    commits = {d: n for d, n in (commits or {}).items() if start <= d <= end}
+    rows = len(shown) + (1 if commits else 0)
+    height = head_h + rows * (block_h + block_gap) - block_gap + 58
 
     grand_tokens = sum(c["tokens"] for d in days.values() for c in d.values())
     grand_cost = sum(c["cost"] for d in days.values() for c in d.values())
 
     font = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
-    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-         f'viewBox="0 0 {width} {height}" font-family="{font}">']
+    if full:
+        # Fills the browser tab, centered, on a dark page. Tooltips are pure CSS:
+        # raw.githubusercontent.com blocks scripts but allows inline styles.
+        m = 24
+        s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" '
+             f'viewBox="{-m} {-m} {width + 2 * m} {height + 2 * m}" preserveAspectRatio="xMidYMid meet" '
+             f'font-family="{font}">',
+             f'<style>:root{{background:{t["bg"]}}}'
+             '.tip .bubble{visibility:hidden;pointer-events:none}'
+             '.tip:hover .bubble{visibility:visible}'
+             '.tip:hover .hit{stroke:#f0f6fc;stroke-width:1.2}</style>']
+    else:
+        s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+             f'viewBox="0 0 {width} {height}" font-family="{font}">']
     s.append(f'<text x="{pad}" y="24" font-size="15" font-weight="600" fill="{t["text"]}">'
              f'Larp Meter</text>')
     s.append(f'<text x="{pad}" y="43" font-size="11.5" fill="{t["muted"]}">'
@@ -148,6 +188,7 @@ def render(days, start: dt.date, end: dt.date, theme: str) -> str:
     y0 = head_h
     for key, label, tool, light, dark in shown:
         pal = light if theme == "light" else dark
+        tool_name = tool
         vals = {d: v[key]["tokens"] for d, v in days.items() if key in v}
         tok = sum(vals.values())
         cost = sum(v[key]["cost"] for v in days.values() if key in v)
@@ -172,21 +213,75 @@ def render(days, start: dt.date, end: dt.date, theme: str) -> str:
                 lv = level_of(v, th)
                 fill = t["empty"] if lv == 0 else pal[lv - 1]
                 x, y = grid_x + w * pitch, y0 + k * pitch
-                tip = f'{d.isoformat()}: {human_tokens(v)} tokens, {human_cost(days.get(d, {}).get(key, {}).get("cost", 0))}'
-                s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
-                         f'fill="{fill}"><title>{tip}</title></rect>')
+                day_cost = days.get(d, {}).get(key, {}).get("cost", 0)
+                if full:
+                    s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{fill}"/>')
+                    tips.append((x, y, tool_name, v, day_cost, d))
+                else:
+                    tip = f'{d.isoformat()}: {human_tokens(v)} tokens, {human_cost(day_cost)}'
+                    s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
+                             f'fill="{fill}"><title>{tip}</title></rect>')
         y0 += block_h + block_gap
 
-    # legend
-    ly = height - 16
-    s.append(f'<text x="{pad}" y="{ly + 9}" font-size="10" fill="{t["muted"]}">'
-             f'Mac + home server · tokens include cache reads · prices from ccusage</text>')
+    if commits:
+        key, label, tool, light, dark = GITHUB_ROW
+        pal = light if theme == "light" else dark
+        cth = levels(list(commits.values()))
+        total = sum(commits.values())
+        active = sum(1 for n in commits.values() if n > 0)
+        s.append(f'<circle cx="{pad + 5}" cy="{y0 + 10}" r="5" fill="{pal[2]}"/>')
+        s.append(f'<text x="{pad + 16}" y="{y0 + 14}" font-size="13" font-weight="600" '
+                 f'fill="{t["text"]}">{label}<tspan font-weight="400" fill="{t["muted"]}"> · {tool}</tspan></text>')
+        s.append(f'<text x="{pad + 16}" y="{y0 + 36}" font-size="12" fill="{t["text"]}">'
+                 f'{total:,} contributions</text>')
+        s.append(f'<text x="{pad + 16}" y="{y0 + 54}" font-size="11" fill="{t["muted"]}">'
+                 f'{active} active days</text>')
+        for w in range(weeks):
+            for k in range(7):
+                d = first + dt.timedelta(weeks=w, days=k)
+                if d < start or d > end:
+                    continue
+                n = commits.get(d, 0)
+                lv = level_of(n, cth)
+                fill = t["empty"] if lv == 0 else pal[lv - 1]
+                x, y = grid_x + w * pitch, y0 + k * pitch
+                if full:
+                    s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="{fill}"/>')
+                    tips.append((x, y, "GitHub", n, None, d))
+                else:
+                    word = "contribution" if n == 1 else "contributions"
+                    s.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
+                             f'fill="{fill}"><title>{d.isoformat()}: {n} {word}</title></rect>')
+        y0 += block_h + block_gap
+
+    # legend (colour scale on its own line, footnote underneath)
+    ly = height - 36
+    s.append(f'<text x="{pad}" y="{ly + 29}" font-size="10" fill="{t["muted"]}">'
+             f'Mac + home server · tokens include cache reads · prices from ccusage'
+             f'{" · contributions from GitHub" if commits else ""}</text>')
     lx = width - pad - (5 * pitch) - 60
     s.append(f'<text x="{lx - 4}" y="{ly + 9}" font-size="10" text-anchor="end" fill="{t["muted"]}">Less</text>')
     pal = PROVIDERS[0][3] if theme == "light" else PROVIDERS[0][4]
+    legend_pal = pal
     for i, c in enumerate([t["empty"]] + pal):
         s.append(f'<rect x="{lx + i * pitch}" y="{ly}" width="{cell}" height="{cell}" rx="2" fill="{c}"/>')
     s.append(f'<text x="{lx + 5 * pitch + 2}" y="{ly + 9}" font-size="10" fill="{t["muted"]}">More</text>')
+
+    # Top layer: one invisible hover target per cell, each carrying its bubble.
+    # Later targets are transparent, so they never hide an open bubble.
+    bw, bh = 176, 38
+    for x, y, tool_name, v, c, d in tips:
+        bx = min(max(x + cell / 2 - bw / 2, 4), width - bw - 4)
+        by = y - bh - 8
+        if c is None:  # GitHub row: a contribution count, no cost
+            line1 = (f"{v} contribution" + ("" if v == 1 else "s")) if v > 0 else "No contributions"
+        else:
+            line1 = f"{human_tokens(v)} tokens · {human_cost(c)}" if v > 0 else "No usage"
+        line2 = f"{tool_name} · {d.strftime('%a, %b %-d, %Y')}"
+        s.append(f'<g class="tip"><rect class="hit" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" fill="transparent"/>'
+                 f'<g class="bubble"><rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" fill="#2a313c" stroke="#3d444d"/>'
+                 f'<text x="{bx + 10}" y="{by + 16}" font-size="11.5" font-weight="600" fill="#f0f6fc">{line1}</text>'
+                 f'<text x="{bx + 10}" y="{by + 30}" font-size="10.5" fill="#9198a1">{line2}</text></g></g>')
     s.append("</svg>")
     return "\n".join(s)
 
@@ -201,12 +296,13 @@ def main():
     days = collect(args.since, hosts)
     start = dt.datetime.strptime(args.since, "%Y%m%d").date()
     end = dt.date.today()
+    commits = github_contributions(start, end)
     out = ROOT / "assets"
     out.mkdir(exist_ok=True)
-    for theme, name in (("light", "ai-usage.svg"), ("dark", "ai-usage-dark.svg")):
-        (out / name).write_text(render(days, start, end, theme))
+    for theme, name in (("light", "ai-usage.svg"), ("dark", "ai-usage-dark.svg"), ("full", "ai-usage-full.svg")):
+        (out / name).write_text(render(days, start, end, theme, commits))
     tot = {p[0]: sum(d.get(p[0], {}).get("cost", 0) for d in days.values()) for p in PROVIDERS}
-    print("wrote", out / "ai-usage.svg", "and ai-usage-dark.svg")
+    print("wrote", out / "ai-usage.svg", "ai-usage-dark.svg and ai-usage-full.svg")
     print({k: round(v) for k, v in tot.items()})
 
 

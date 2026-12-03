@@ -11,5 +11,6 @@ ML Research Intern at Primo Biotechnology (Hong Kong) · HEC Paris (double degre
 **Open source**
 - [claude-image-view](https://github.com/NgrimaldiN/claude-image-view): see the images you paste into Claude Code as thumbnails
 - [workflowy-in-obsidian](https://github.com/NgrimaldiN/workflowy-in-obsidian): a Workflowy-style infinite outliner for Obsidian
+- [No Tilt Chess](https://github.com/NgrimaldiN/extension-chrome-chess): a Chrome extension that sets a daily defeat limit on Chess.com and locks the site until tomorrow
 
 [nicolasgrimaldi.com](https://www.nicolasgrimaldi.com) · [LinkedIn](https://www.linkedin.com/in/nicolas-grimaldi-a893b6246/)
